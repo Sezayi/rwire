@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rwire — Operating Model</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#0A0B0D', paper: '#F5F5F4', muted: '#8B8B88',
+            rule: '#1C1D20', panel: '#111214', panel2: '#17181B',
+            signal: '#5EF38C', warn: '#F0B90B', crit: '#FF5A5A',
+          },
+          fontFamily: {
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { background: #0A0B0D; color: #F5F5F4; }
+    body { font-family: 'Inter', system-ui, sans-serif; padding-top: 3.5rem; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .tab-link { padding: 0.5rem 0.75rem; font-size: 0.8125rem; color: #B8B8B4; border-radius: 0.375rem; font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: -0.01em; }
+    .tab-link:hover { background: #17181B; color: #F5F5F4; }
+    .tab-link.active { background: #5EF38C; color: #0A0B0D; }
+    .tab-link.active:hover { background: #5EF38C; color: #0A0B0D; }
+    [data-animate] { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    [data-animate].in { opacity: 1; transform: none; }
+    .scrim { background: radial-gradient(1100px 400px at 20% 0%, rgba(94,243,140,0.06), transparent 60%); }
+    .grid-bg { background-image: linear-gradient(#1C1D20 1px, transparent 1px), linear-gradient(90deg, #1C1D20 1px, transparent 1px); background-size: 56px 56px; }
+    .strike { text-decoration: line-through; text-decoration-color: rgba(255,90,90,0.7); text-decoration-thickness: 2px; }
+
+    /* Headcount bar */
+    .bar { height: 10px; border-radius: 3px; background: #17181B; overflow: hidden; position: relative; }
+    .bar > span { display: block; height: 100%; background: #5EF38C; }
+    .bar.muted > span { background: #8B8B88; }
+
+    /* Timeline line */
+    .vline { position: absolute; left: 11px; top: 0; bottom: 0; width: 1px; background: #1C1D20; }
+    .vnode { position: relative; padding-left: 34px; }
+    .vnode::before { content: ""; position: absolute; left: 6px; top: 10px; width: 11px; height: 11px; border-radius: 9999px; background: #5EF38C; box-shadow: 0 0 0 3px rgba(94,243,140,0.15); }
+    .vnode.last::before { background: #F5F5F4; }
+  </style>
+</head>
+<body class="bg-ink text-paper antialiased">
+
+<nav class="fixed top-0 left-0 right-0 z-50 bg-ink/90 backdrop-blur border-b border-rule">
+  <div class="max-w-7xl mx-auto px-6 flex items-center gap-2 h-14">
+    <span class="mono text-sm font-semibold mr-4 tracking-tight">Rwire<span class="text-signal">.</span></span>
+    <a href="index.html" class="tab-link">Competitor</a>
+    <a href="operating-model.html" class="tab-link active">Operating Model</a>
+    <a href="pm-future.html" class="tab-link">PM of the Future</a>
+    <a href="investor-deck.html" class="tab-link">Investor Deck</a>
+  </div>
+</nav>
+
+<!-- Header / thesis -->
+<header class="border-b border-rule scrim relative">
+  <div class="absolute inset-0 grid-bg opacity-[0.28] pointer-events-none"></div>
+  <div class="relative max-w-6xl mx-auto px-6 py-24">
+    <div class="mono text-[11px] uppercase tracking-[0.22em] text-signal" data-animate>Workshop artifact · 02 / 04</div>
+    <h1 class="mt-4 text-5xl md:text-7xl font-bold tracking-[-0.03em] leading-[1.0]" data-animate>
+      84 humans.<br>12 agents.<br>One shared channel.
+    </h1>
+    <p class="mt-8 text-2xl md:text-3xl text-paper/75 leading-tight max-w-4xl" data-animate>
+      Booking.com runs ~27,000 people to sell lookups. Rwire runs <span class="text-signal">84 people</span> to resolve disruptions. Same industry, inverted org.
+    </p>
+  </div>
+</header>
+
+<!-- Headcount -->
+<section class="border-b border-rule">
+  <div class="max-w-6xl mx-auto px-6 py-24">
+    <div class="mono text-[11px] uppercase tracking-[0.22em] text-signal" data-animate>01 · headcount</div>
+    <h2 class="mt-3 text-4xl font-bold tracking-tight" data-animate>84 humans at Series A close.</h2>
+
+    <div class="mt-12 grid lg:grid-cols-12 gap-5">
+      <!-- Headcount breakdown -->
+      <div class="lg:col-span-7 rounded-xl border border-rule bg-panel p-8" data-animate>
+        <div class="mono text-[11px] uppercase tracking-[0.18em] text-muted mb-5">The split</div>
+        <div class="space-y-5 mono text-[13px]">
+          <div>
+            <div class="flex items-baseline justify-between text-paper"><span>Engineering &amp; Research</span><span class="text-signal font-semibold">42</span></div>
+            <div class="mt-1.5 bar"><span style="width: 100%"></span></div>
+          </div>
+          <div>
+            <div class="flex items-baseline justify-between text-paper"><span>Specialist override pod · Dublin</span><span class="text-signal font-semibold">12</span></div>
+            <div class="mt-1.5 bar"><span style="width: 28.6%"></span></div>
+          </div>
+          <div>
+            <div class="flex items-baseline justify-between text-paper"><span>Field Ops · 6 forward-deployed pairs</span><span class="text-signal font-semibold">12</span></div>
+            <div class="mt-1.5 bar"><span style="width: 28.6%"></span></div>
+          </div>
+          <div>
+            <div class="flex items-baseline justify-between text-paper"><span>AEs + Go-to-market</span><span class="text-signal font-semibold">8</span></div>
+            <div class="mt-1.5 bar"><span style="width: 19%"></span></div>
+          </div>
+          <div>
+            <div class="flex items-baseline justify-between text-paper"><span>Founders + Finance + Legal + People</span><span class="text-signal font-semibold">6</span></div>
+            <div class="mt-1.5 bar"><span style="width: 14.3%"></span></div>
+          </div>
+          <div>
+            <div class="flex items-baseline justify-between text-paper"><span>Design</span><span class="text-signal font-semibold">4</span></div>
+            <div class="mt-1.5 bar"><span style="width: 9.5%"></span></div>
+          </div>
+        </div>
+        <div class="mt-8 pt-6 border-t border-rule flex items-baseline justify-between">
+          <span class="mono text-[11px] uppercase tracking-[0.18em] text-muted">Total</span>
+          <span class="text-3xl font-bold tracking-tight">84</span>
+        </div>
+      </div>
+
+      <!-- Revenue-per-employee contrast -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="rounded-xl border border-rule bg-panel p-8" data-animate>
+          <div class="mono text-[11px] uppercase tracking-[0.18em] text-muted">Revenue per employee</div>
+          <div class="mt-3 text-5xl md:text-6xl font-bold tracking-tight text-signal">€1.85M</div>
+          <div class="mt-3 text-[14px] text-paper/70">Software-grade leverage at Series A close.</div>
+        </div>
+        <div class="rounded-xl border border-rule bg-panel p-8" data-animate>
+          <div class="mono text-[11px] uppercase tracking-[0.18em] text-muted mb-5">Same market, 20× the leverage</div>
+          <div class="space-y-4">
+            <div>
+              <div class="flex items-baseline justify-between">
+                <span class="text-[14px] text-paper/80">Booking.com</span>
+                <span class="mono text-[13px] text-muted">~€90k / employee</span>
+              </div>
+              <div class="mt-2 bar muted"><span style="width: 4.9%"></span></div>
+              <div class="mt-1 mono text-[11px] text-muted">~27,000 people</div>
+            </div>
+            <div>
+              <div class="flex items-baseline justify-between">
+                <span class="text-[14px] text-paper font-semibold">Rwire</span>
+                <span class="mono text-[13px] text-signal">€1.85M / employee</span>
+              </div>
+              <div class="mt-2 bar"><span style="width: 100%"></span></div>
+              <div class="mt-1 mono text-[11px] text-muted">84 people</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- The 12-agent stack -->
+<section class="border-b border-rule bg-panel/30">
+  <div class="max-w-7xl mx-auto px-6 py-24">
+    <div class="mono text-[11px] uppercase tracking-[0.22em] text-signal" data-animate>02 · the agent stack</div>
+    <h2 class="mt-3 text-4xl font-bold tracking-tight" data-animate>12 agents. Five groups. One shared channel with the humans.</h2>
+
+    <!-- Group 1: Traveller-facing -->
+    <div class="mt-14" data-animate>
+      <div class="flex items-baseline justify-between border-b border-rule pb-3">
+        <div class="mono text-[11px] uppercase tracking-[0.22em] text-signal">Traveller-facing · inside the airline's app</div>
+        <div class="mono text-[11px] text-muted">03 agents</div>
+      </div>
+      <div class="mt-6 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl border border-rule bg-panel p-6">
+          <div class="mono text-[11px] text-signal">comms.agent</div>
+          <h3 class="mt-2 text-lg font-semibold">Comms agent</h3>
+          <p class="mt-3 text-[13.5px] text-paper/75 leading-relaxed">Drafts in-app, SMS and email notifications in the airline's voice, the traveller's language and the tier-appropriate tone. A Senator gets a different message than an Economy passenger; the agent knows.</p>
+        </div>
+        <div class="rounded-xl border border-rule bg-panel p-6">
+          <div class="mono text-[11px] text-signal">concierge.agent</div>
+          <h3 class="mt-2 text-lg font-semibold">Concierge agent</h3>
+          <p class="mt-3 text-[13.5px] text-paper/75 leading-relaxed">Answers live natural-language questions during a reroute. <em class="text-paper/85">"Will I make my connection?" "Is there a lounge in T1?" "Can my wife come on the new flight?"</em> No IVR menus.</p>
+        </div>
+        <div class="rounded-xl border border-rule bg-panel p-6">
+          <div class="mono text-[11px] text-signal">memory.agent</div>
+          <h3 class="mt-2 text-lg font-semibold">Memory agent</h3>
+          <p class="mt-3 text-[13.5px] text-paper/75 leading-relaxed">Remembers each traveller's preferences across every airline Rwire powers. Aisle seat, lounge access, no middle seats next to minors, partner vegetarian. Applied silently on every rebook.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Group 2: Airline-ops-facing -->
+    <div class="mt-14" data-animate>
+      <div class="flex items-baseline justify-between border-b border-rule pb-3">
+        <div class="mono text-[11px] uppercase tracking-[0.22em] text-signal">Airline-ops-facing</div>
+        <div class="mono text-[11px] text-muted">03 agents</div>
+      </div>
+      <div class="mt-6 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl border border-rule bg-panel p-6">
+          <div class="mono text-[11px] text-signal">signal.agent</div>
+          <h3 class="mt-2 text-lg font-semibold">Signal agent</h3>
+          <p class="mt-3 text-[13.5px] text-paper/75 leading-relaxed">Ingests 40+ disruption signals (weather, ATC, crew legality, MRO, ADS-B) and publishes a risk score per flight every 30 seconds.</p>
+        </div>
+        <div class="rounded-xl border border-rule bg-panel p-6">
+          <div class="mono text-[11px] text-signal">reroute.agent</div>
+          <h3 class="mt-2 text-lg font-semibold">Reroute agent</h3>
+          <p class="mt-3 text-[13.5px] text-paper/75 leading-relaxed">When risk crosses threshold, searches interline, codeshare and non-alliance inventory, builds a ranked chain (flight + hotel + ground), stages the rebook.</p>
+        </div>
+        <div class="rounded-xl border border-rule bg-panel p-6">
+          <div class="mono text-[11px] text-signal">capacity.agent</div>
+          <h3 class="mt-2 text-lg font-semibold">Capacity agent</h3>
+          <p class="mt-3 text-[13.5px] text-paper/75 leading-relaxed">Models airline-side constraints (crew duty hours, aircraft availability, gate slots, curfews) so reroutes never degrade the airline's own ops.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Group 3: Supplier + inventory -->
+    <div class="mt-14" data-animate>
+      <div class="flex items-baseline justify-between border-b border-rule pb-3">
+        <div class="mono text-[11px] uppercase tracking-[0.22em] text-signal">Supplier + inventory</div>
+        <div class="mono text-[11px] text-muted">01 agent</div>
+      </div>
+      <div class="mt-6 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl border border-rule bg-panel p-6 md:col-span-1">
+          <div class="mono text-[11px] text-signal">inventory.agent</div>
+          <h3 class="mt-2 text-lg font-semibold">Inventory agent</h3>
+          <p class="mt-3 text-[13.5px] text-paper/75 leading-relaxed">Locks up hotel, rail and ground transport inventory during weather events <em>before</em> rates surge. Negotiates surge rates when they do.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Group 4: Claims + compliance -->
+    <div class="mt-14" data-animate>
+      <div class="flex items-baseline justify-between border-b border-rule pb-3">
+        <div class="mono text-[11px] uppercase tracking-[0.22em] text-signal">Claims + compliance</div>
+        <div class="mono text-[11px] text-muted">01 agent</div>
+      </div>
+      <div class="mt-6 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl border border-rule bg-panel p-6 md:col-span-1">
+          <div class="mono text-[11px] text-signal">claims.agent</div>
+          <h3 class="mt-2 text-lg font-semibold">Claims agent</h3>
+          <p class="mt-3 text-[13.5px] text-paper/75 leading-relaxed">Handles EU261, UK261, DOT 3-hour and airline-specific compensation policy end-to-end. Files, pays, logs.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Group 5: Rwire-internal -->
+    <div class="mt-14" data-animate>
+      <div class="flex items-baseline justify-between border-b border-rule pb-3">
+        <div class="mono text-[11px] uppercase tracking-[0.22em] text-signal">Rwire-internal · replacing functions we'd otherwise have</div>
+        <div class="mono text-[11px] text-muted">04 agents</div>
+      </div>
+      <div class="mt-6 grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-xl border border-rule bg-panel p-6">
+          <div class="mono text-[11px] text-signal">integration.agent</div>
+          <h3 class="mt-2 text-lg font-semibold">Integration agent</h3>
+          <p class="mt-3 text-[13.5px] text-paper/75 leading-relaxed">Maps a new airline's PSS (Amadeus Altéa, Sabre, Navitaire), loyalty system, CRM and disruption policy into Rwire's schema in three weeks. Replaces a nine-month IT project.</p>
+        </div>
+        <div class="rounded-xl border border-rule bg-panel p-6">
+          <div class="mono text-[11px] text-signal">voice-of-passenger.agent</div>
+          <h3 class="mt-2 text-lg font-semibold">Voice-of-passenger agent</h3>
+          <p class="mt-3 text-[13.5px] text-paper/75 leading-relaxed">Synthesises post-trip feedback, support transcripts and NPS across all airline customers into a weekly "what broke, what landed" brief. Replaces both the airlines' UX research function and our own CS team.</p>
+        </div>
+        <div class="rounded-xl border border-rule bg-panel p-6">
+          <div class="mono text-[11px] text-signal">renewal.agent</div>
+          <h3 class="mt-2 text-lg font-semibold">Renewal agent</h3>
+          <p class="mt-3 text-[13.5px] text-paper/75 leading-relaxed">Monitors each airline customer's health (reroute success, call-centre volume reduction, claims saved), flags at-risk accounts, drafts the renewal case with actual saved-cost data. Replaces a CSM team.</p>
+        </div>
+        <div class="rounded-xl border border-rule bg-panel p-6">
+          <div class="mono text-[11px] text-signal">eval.agent</div>
+          <h3 class="mt-2 text-lg font-semibold">Eval agent</h3>
+          <p class="mt-3 text-[13.5px] text-paper/75 leading-relaxed">Runs continuous evals on every other agent. If Reroute success drops below 94%, or Comms starts offering refunds it shouldn't, this agent pauses the release. <span class="text-paper">The evals are the spec.</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How we charge -->
+<section class="border-b border-rule">
+  <div class="max-w-6xl mx-auto px-6 py-24">
+    <div class="mono text-[11px] uppercase tracking-[0.22em] text-signal" data-animate>03 · how we charge</div>
+    <h2 class="mt-3 text-4xl md:text-5xl font-bold tracking-tight" data-animate>You pay when the passenger is whole.</h2>
+
+    <div class="mt-12 rounded-xl border border-rule bg-panel overflow-hidden" data-animate>
+      <table class="w-full text-left">
+        <thead class="bg-panel2">
+          <tr class="mono text-[11px] uppercase tracking-[0.18em] text-muted">
+            <th class="px-6 py-4">Event</th>
+            <th class="px-6 py-4">What triggers it</th>
+            <th class="px-6 py-4 text-right">We charge</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-rule">
+          <tr>
+            <td class="px-6 py-5"><span class="text-paper font-semibold">Resolved disruption</span></td>
+            <td class="px-6 py-5 text-[14px] text-paper/75">Rebook accepted + journey completed.</td>
+            <td class="px-6 py-5 text-right mono text-signal text-lg font-semibold">€47 / passenger</td>
+          </tr>
+          <tr>
+            <td class="px-6 py-5"><span class="text-paper font-semibold">Resolved claim</span></td>
+            <td class="px-6 py-5 text-[14px] text-paper/75">EU261 / UK261 / DOT filed and paid.</td>
+            <td class="px-6 py-5 text-right mono text-signal text-lg font-semibold">€22 / passenger</td>
+          </tr>
+          <tr class="bg-panel2/40">
+            <td class="px-6 py-5"><span class="text-paper/70">Failure</span></td>
+            <td class="px-6 py-5 text-[14px] text-paper/60">Passenger called, escalated, or gave up.</td>
+            <td class="px-6 py-5 text-right mono text-muted text-lg">€0</td>
+          </tr>
+          <tr class="bg-panel2/40">
+            <td class="px-6 py-5"><span class="text-paper/70">Lookup · search · unused capacity</span></td>
+            <td class="px-6 py-5 text-[14px] text-paper/60">Anything upstream of a resolved event.</td>
+            <td class="px-6 py-5 text-right mono text-muted text-lg">€0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="mt-8 max-w-3xl text-[15.5px] text-paper/80 leading-relaxed" data-animate>
+      No SaaS seats. No commission on inventory. No per-lookup fees. If we don't resolve it, you don't pay for it.
+    </p>
+  </div>
+</section>
+
+<!-- Unit economics -->
+<section class="border-b border-rule bg-panel/30">
+  <div class="max-w-7xl mx-auto px-6 py-24">
+    <div class="mono text-[11px] uppercase tracking-[0.22em] text-signal" data-animate>04 · unit economics</div>
+    <h2 class="mt-3 text-4xl md:text-5xl font-bold tracking-tight" data-animate>The numbers behind the inverted org.</h2>
+
+    <div class="mt-12 grid md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div class="rounded-xl border border-rule bg-panel p-6 md:col-span-2" data-animate>
+        <div class="mono text-[11px] uppercase tracking-[0.18em] text-muted">Silent Resolution Rate</div>
+        <div class="mt-3 text-5xl font-bold tracking-tight text-signal">71%</div>
+        <p class="mt-3 text-[13.5px] text-paper/70 leading-relaxed">of disruptions close end-to-end without the passenger touching their phone. Industry baseline 5–10%. The passenger's phone stays silent; that's the number.</p>
+      </div>
+      <div class="rounded-xl border border-rule bg-panel p-6" data-animate>
+        <div class="mono text-[11px] uppercase tracking-[0.18em] text-muted">Resolved disruption</div>
+        <div class="mt-3 text-3xl font-bold tracking-tight">€47</div>
+        <p class="mt-2 text-[12.5px] text-paper/60">avg revenue / event</p>
+      </div>
+      <div class="rounded-xl border border-rule bg-panel p-6" data-animate>
+        <div class="mono text-[11px] uppercase tracking-[0.18em] text-muted">Resolved claim</div>
+        <div class="mt-3 text-3xl font-bold tracking-tight">€22</div>
+        <p class="mt-2 text-[12.5px] text-paper/60">avg revenue / event</p>
+      </div>
+      <div class="rounded-xl border border-rule bg-panel p-6" data-animate>
+        <div class="mono text-[11px] uppercase tracking-[0.18em] text-muted">Gross margin</div>
+        <div class="mt-3 text-3xl font-bold tracking-tight text-signal">78%</div>
+        <p class="mt-2 text-[12.5px] text-paper/60">software-grade</p>
+      </div>
+      <div class="rounded-xl border border-rule bg-panel p-6" data-animate>
+        <div class="mono text-[11px] uppercase tracking-[0.18em] text-muted">CAC / airline</div>
+        <div class="mt-3 text-3xl font-bold tracking-tight">€380k</div>
+        <p class="mt-2 text-[12.5px] text-paper/60">two videos + one Field Ops pilot · no BDRs</p>
+      </div>
+      <div class="rounded-xl border border-rule bg-panel p-6" data-animate>
+        <div class="mono text-[11px] uppercase tracking-[0.18em] text-muted">Payback</div>
+        <div class="mt-3 text-3xl font-bold tracking-tight">11 mo</div>
+        <p class="mt-2 text-[12.5px] text-paper/60">blended, across live carriers</p>
+      </div>
+      <div class="rounded-xl border border-rule bg-panel p-6" data-animate>
+        <div class="mono text-[11px] uppercase tracking-[0.18em] text-muted">Net revenue retention</div>
+        <div class="mt-3 text-3xl font-bold tracking-tight text-signal">140%</div>
+        <p class="mt-2 text-[12.5px] text-paper/60">expansion into claims, loyalty, ancillary — same airline</p>
+      </div>
+      <div class="rounded-xl border border-rule bg-panel p-6 md:col-span-2" data-animate>
+        <div class="mono text-[11px] uppercase tracking-[0.18em] text-muted">Revenue / employee</div>
+        <div class="mt-3 text-5xl font-bold tracking-tight">€1.85M</div>
+        <p class="mt-3 text-[13.5px] text-paper/70 leading-relaxed">20× Booking.com's ~€90k. Same market, inverted org.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- What we don't have -->
+<section class="border-b border-rule">
+  <div class="max-w-6xl mx-auto px-6 py-24">
+    <div class="mono text-[11px] uppercase tracking-[0.22em] text-signal" data-animate>05 · what we don't have</div>
+    <h2 class="mt-3 text-4xl md:text-5xl font-bold tracking-tight" data-animate>Six deliberate skips.</h2>
+    <p class="mt-4 text-paper/70 max-w-2xl" data-animate>Each one is a function you'd normally expect at our stage — and the reason it isn't here.</p>
+
+    <div class="mt-12 space-y-4">
+      <div class="rounded-xl border border-rule bg-panel p-6 md:p-8 grid md:grid-cols-12 gap-6 items-baseline" data-animate>
+        <div class="md:col-span-4"><div class="mono text-[11px] uppercase tracking-[0.18em] text-crit">skipped</div><div class="text-xl font-semibold mt-1 strike">40-person implementation org</div></div>
+        <div class="md:col-span-8 text-[14.5px] text-paper/80 leading-relaxed">A two-person Field Ops pair (one forward-deployed engineer, one airline-industry veteran) embeds with each new airline for 60 days, ships the pilot, then the Integration agent takes over. Booking.com's Connectivity ops headcount would not fit in our building.</div>
+      </div>
+      <div class="rounded-xl border border-rule bg-panel p-6 md:p-8 grid md:grid-cols-12 gap-6 items-baseline" data-animate>
+        <div class="md:col-span-4"><div class="mono text-[11px] uppercase tracking-[0.18em] text-crit">skipped</div><div class="text-xl font-semibold mt-1 strike">Traditional sales organisation</div></div>
+        <div class="md:col-span-8 text-[14.5px] text-paper/80 leading-relaxed">Six AEs, zero BDRs. Outbound is two short videos to the airline's CX VP — one of their current disruption flow, one of the same flow powered by Rwire. That's the whole motion.</div>
+      </div>
+      <div class="rounded-xl border border-rule bg-panel p-6 md:p-8 grid md:grid-cols-12 gap-6 items-baseline" data-animate>
+        <div class="md:col-span-4"><div class="mono text-[11px] uppercase tracking-[0.18em] text-crit">skipped</div><div class="text-xl font-semibold mt-1 strike">Claims-processing team</div></div>
+        <div class="md:col-span-8 text-[14.5px] text-paper/80 leading-relaxed">The Claims agent files, pays and logs. Rwire takes €0 if the claim doesn't settle. A 900-person claims backoffice becomes a line item in a margin report.</div>
+      </div>
+      <div class="rounded-xl border border-rule bg-panel p-6 md:p-8 grid md:grid-cols-12 gap-6 items-baseline" data-animate>
+        <div class="md:col-span-4"><div class="mono text-[11px] uppercase tracking-[0.18em] text-crit">skipped</div><div class="text-xl font-semibold mt-1 strike">Customer success organisation</div></div>
+        <div class="md:col-span-8 text-[14.5px] text-paper/80 leading-relaxed">The Voice-of-passenger and Renewal agents co-produce a monthly <em>saved cost + retained loyalty</em> report. The numbers either justify renewal or they don't. No QBRs. No status decks.</div>
+      </div>
+      <div class="rounded-xl border border-rule bg-panel p-6 md:p-8 grid md:grid-cols-12 gap-6 items-baseline" data-animate>
+        <div class="md:col-span-4"><div class="mono text-[11px] uppercase tracking-[0.18em] text-crit">skipped</div><div class="text-xl font-semibold mt-1 strike">24/7 call centre</div></div>
+        <div class="md:col-span-8 text-[14.5px] text-paper/80 leading-relaxed">The Concierge agent closes roughly 94% of in-disruption questions. The remaining 6% escalate to a 12-person specialist pod in Dublin who can override any agent in under 60 seconds. That's the whole contact centre.</div>
+      </div>
+      <div class="rounded-xl border border-rule bg-panel p-6 md:p-8 grid md:grid-cols-12 gap-6 items-baseline" data-animate>
+        <div class="md:col-span-4"><div class="mono text-[11px] uppercase tracking-[0.18em] text-crit">skipped</div><div class="text-xl font-semibold mt-1 strike">Category / revenue / regional ops managers</div></div>
+        <div class="md:col-span-8 text-[14.5px] text-paper/80 leading-relaxed">The Capacity, Inventory and Reroute agents run 24/7 against live constraints. Nobody rescores a spreadsheet on a Tuesday morning.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How a decision flows -->
+<section class="border-b border-rule bg-panel/30">
+  <div class="max-w-5xl mx-auto px-6 py-24">
+    <div class="mono text-[11px] uppercase tracking-[0.22em] text-signal" data-animate>06 · how a decision flows</div>
+    <h2 class="mt-3 text-4xl md:text-5xl font-bold tracking-tight" data-animate>Tuesday, 23:47 — FRA gate B44.</h2>
+    <p class="mt-4 text-paper/70 max-w-3xl" data-animate>LH401 to JFK cancels. Below is the full timestamped sequence — twelve agents, one passenger, zero humans in the loop.</p>
+
+    <div class="mt-12 rounded-xl border border-rule bg-panel p-6 md:p-10 relative" data-animate>
+      <div class="relative">
+        <div class="vline"></div>
+
+        <div class="vnode pb-7">
+          <div class="flex items-baseline gap-4">
+            <span class="mono text-[12px] text-signal shrink-0">23:47:12</span>
+            <span class="mono text-[11px] text-muted uppercase tracking-[0.18em]">signal.agent</span>
+          </div>
+          <p class="mt-2 text-[15px] text-paper/85 leading-relaxed">Flags LH401 risk <span class="text-crit font-semibold">0.94</span> — crew duty breach + inbound delay compound.</p>
+        </div>
+
+        <div class="vnode pb-7">
+          <div class="flex items-baseline gap-4">
+            <span class="mono text-[12px] text-signal shrink-0">23:47:18</span>
+            <span class="mono text-[11px] text-muted uppercase tracking-[0.18em]">reroute.agent</span>
+          </div>
+          <p class="mt-2 text-[15px] text-paper/85 leading-relaxed">Searches interline, codeshare and non-alliance inventory. Ranks three chains. Top option: <span class="text-paper font-semibold">LH400 via MUC</span>, arriving JFK 07:51.</p>
+        </div>
+
+        <div class="vnode pb-7">
+          <div class="flex items-baseline gap-4">
+            <span class="mono text-[12px] text-signal shrink-0">23:47:19</span>
+            <span class="mono text-[11px] text-muted uppercase tracking-[0.18em]">capacity.agent</span>
+          </div>
+          <p class="mt-2 text-[15px] text-paper/85 leading-relaxed">Confirms no knock-on impact on LH400 crew or gate.</p>
+        </div>
+
+        <div class="vnode pb-7">
+          <div class="flex items-baseline gap-4">
+            <span class="mono text-[12px] text-signal shrink-0">23:47:21</span>
+            <span class="mono text-[11px] text-muted uppercase tracking-[0.18em]">inventory.agent</span>
+          </div>
+          <p class="mt-2 text-[15px] text-paper/85 leading-relaxed">Locks FRA Hilton + 06:10 airport car in one transaction, pre-surge.</p>
+        </div>
+
+        <div class="vnode pb-7">
+          <div class="flex items-baseline gap-4">
+            <span class="mono text-[12px] text-signal shrink-0">23:47:24</span>
+            <span class="mono text-[11px] text-muted uppercase tracking-[0.18em]">memory.agent</span>
+          </div>
+          <p class="mt-2 text-[15px] text-paper/85 leading-relaxed">Applies the passenger's standing preferences — aisle seat, lounge access, EA on the itinerary email.</p>
+        </div>
+
+        <div class="vnode pb-7">
+          <div class="flex items-baseline gap-4">
+            <span class="mono text-[12px] text-signal shrink-0">23:47:28</span>
+            <span class="mono text-[11px] text-muted uppercase tracking-[0.18em]">comms.agent</span>
+          </div>
+          <p class="mt-2 text-[15px] text-paper/85 leading-relaxed">Drafts the message in the airline's voice, in English, at Senator tone. <span class="text-paper/60">No refund offer (policy).</span></p>
+        </div>
+
+        <div class="vnode pb-7">
+          <div class="flex items-baseline gap-4">
+            <span class="mono text-[12px] text-signal shrink-0">23:47:31</span>
+            <span class="mono text-[11px] text-muted uppercase tracking-[0.18em]">eval.agent</span>
+          </div>
+          <p class="mt-2 text-[15px] text-paper/85 leading-relaxed">Clears the release. All checks green.</p>
+        </div>
+
+        <div class="vnode pb-7">
+          <div class="flex items-baseline gap-4">
+            <span class="mono text-[12px] text-signal shrink-0">23:47:34</span>
+            <span class="mono text-[11px] text-muted uppercase tracking-[0.18em]">in-app</span>
+          </div>
+          <p class="mt-2 text-[15px] text-paper/85 leading-relaxed">Passenger card lands in the airline's app.</p>
+        </div>
+
+        <div class="vnode pb-7">
+          <div class="flex items-baseline gap-4">
+            <span class="mono text-[12px] text-signal shrink-0">23:48:01</span>
+            <span class="mono text-[11px] text-muted uppercase tracking-[0.18em]">passenger</span>
+          </div>
+          <p class="mt-2 text-[15px] text-paper font-semibold leading-relaxed">Taps Confirm.</p>
+        </div>
+
+        <div class="vnode pb-7">
+          <div class="flex items-baseline gap-4">
+            <span class="mono text-[12px] text-signal shrink-0">23:48:02</span>
+            <span class="mono text-[11px] text-muted uppercase tracking-[0.18em]">claims.agent</span>
+          </div>
+          <p class="mt-2 text-[15px] text-paper/85 leading-relaxed">Pre-files the EU261 eligibility. Estimated payout in <span class="text-paper">96 hours</span>.</p>
+        </div>
+
+        <div class="vnode last">
+          <div class="flex items-baseline gap-4">
+            <span class="mono text-[12px] text-paper shrink-0">result</span>
+            <span class="mono text-[11px] text-muted uppercase tracking-[0.18em]">end-to-end</span>
+          </div>
+          <p class="mt-2 text-[17px] text-paper font-semibold leading-relaxed">Human in the loop: <span class="text-signal">0</span>.</p>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-rule grid md:grid-cols-3 gap-6 mono text-[12px]">
+        <div><div class="text-muted uppercase tracking-[0.18em]">elapsed · signal → card</div><div class="text-paper mt-1 text-lg font-semibold">22 seconds</div></div>
+        <div><div class="text-muted uppercase tracking-[0.18em]">elapsed · signal → confirmed</div><div class="text-paper mt-1 text-lg font-semibold">49 seconds</div></div>
+        <div><div class="text-muted uppercase tracking-[0.18em]">agents invoked</div><div class="text-paper mt-1 text-lg font-semibold">07 of 12</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-ink">
+  <div class="max-w-6xl mx-auto px-6 py-12 flex flex-wrap items-center justify-between gap-4 border-t border-rule">
+    <div class="flex items-center gap-2">
+      <span class="w-6 h-6 rounded-md bg-signal flex items-center justify-center">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 12h7l3-7 3 14 3-7h0" stroke="#0A0B0D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="mono text-sm font-semibold">rwire</span>
+    </div>
+    <p class="mono text-[11px] text-muted">Built at AI Lab · Limelights × Perpetuum · 17 April 2026</p>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('[data-animate]').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
